@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premium Time Waste Calculator</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.35), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.28), transparent 35%),
+        linear-gradient(135deg, #020617, #0f172a, #111827);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 15px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1050px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    h1 {
+      font-size: 42px;
+      line-height: 1.05;
+      margin-bottom: 14px;
+      letter-spacing: -1px;
+    }
+
+    .highlight {
+      color: #fbbf24;
+    }
+
+    .subtext {
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font-size: 17px;
+      outline: none;
+      transition: 0.25s ease;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.13);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #facc15);
+      color: #111827;
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 8px;
+      transition: 0.25s ease;
+      box-shadow: 0 14px 35px rgba(250, 204, 21, 0.25);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 45px rgba(250, 204, 21, 0.35);
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-top: 12px;
+    }
+
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-report {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 5px;
+    }
+
+    .score-circle {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      background: conic-gradient(#fbbf24 0deg, #334155 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .score-circle::before {
+      content: "";
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #0f172a;
+    }
+
+    .score-content {
+      position: relative;
+      text-align: center;
+    }
+
+    .score-content h2 {
+      font-size: 26px;
+    }
+
+    .score-content span {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .status h2 {
+      font-size: 26px;
+      margin-bottom: 7px;
+    }
+
+    .status p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mini-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .mini-card small {
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+    }
+
+    .mini-card h3 {
+      margin-top: 10px;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .big-warning {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.22), rgba(245, 158, 11, 0.15));
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .big-warning h3 {
+      margin-bottom: 8px;
+      color: #fecaca;
+    }
+
+    .big-warning p {
+      color: #fee2e2;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .replacement {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .replacement h3 {
+      color: #86efac;
+      margin-bottom: 10px;
+    }
+
+    .replacement ul {
+      padding-left: 20px;
+      color: #dcfce7;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    .quote {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 18px;
+      border-radius: 20px;
+      color: #e5e7eb;
+      font-size: 15px;
+      line-height: 1.7;
+      border-left: 4px solid #fbbf24;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 70px 20px;
+      color: #94a3b8;
+    }
+
+    .empty-state h2 {
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 850px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top-report {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <div class="card">
+      <span class="badge">🔥 Premium Focus Tool</span>
+
+      <h1>Time Waste <span class="highlight">Calculator</span></h1>
+
+      <p class="subtext">
+        Enter your daily wasted time and see how much life, focus, study power,
+        and future growth you are silently losing.
+      </p>
+
+      <div class="input-group">
+        <label>Hours wasted per day</label>
+        <input type="number" id="hours" placeholder="Example: 3" min="0" />
+      </div>
+
+      <div class="input-group">
+        <label>Minutes wasted per day</label>
+        <input type="number" id="minutes" placeholder="Example: 30" min="0" />
+      </div>
+
+      <div class="input-group">
+        <label>Your important goal</label>
+        <input type="text" id="goal" placeholder="Example: CMA exam, fitness, business" />
+      </div>
+
+      <button onclick="calculateTimeWaste()">Calculate My Loss</button>
+      <button class="reset-btn" onclick="resetCalculator()">Reset</button>
+    </div>
+
+    <div class="card dashboard" id="dashboard">
+      <div class="empty-state">
+        <h2>⏳ Your report will appear here</h2>
+        <p>Fill the details and click calculate.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function calculateTimeWaste() {
+      const hours = Number(document.getElementById("hours").value) || 0;
+      const minutes = Number(document.getElementById("minutes").value) || 0;
+      const goal = document.getElementById("goal").value.trim() || "your dream goal";
+
+      if (hours < 0 || minutes < 0) {
+        alert("Please enter valid positive numbers.");
+        return;
+      }
+
+      const dailyMinutes = hours * 60 + minutes;
+
+      if (dailyMinutes === 0) {
+        alert("Enter at least some wasted time.");
+        return;
+      }
+
+      const weeklyMinutes = dailyMinutes * 7;
+      const monthlyMinutes = dailyMinutes * 30;
+      const yearlyMinutes = dailyMinutes * 365;
+      const fiveYearMinutes = yearlyMinutes * 5;
+
+      const yearlyStudySessions = Math.floor(yearlyMinutes / 45);
+      const booksPossible = Math.floor(yearlyMinutes / 600);
+      const skillHours = Math.floor(yearlyMinutes / 60);
+
+      const riskScore = calculateRiskScore(dailyMinutes);
+      const status = getStatus(dailyMinutes);
+      const angle = riskScore * 3.6;
+
+      const dashboard = document.getElementById("dashboard");
+
+      dashboard.innerHTML = `
+        <div class="top-report">
+          <div class="status">
+            <h2>${status.title}</h2>
+            <p>${status.message}</p>
+          </div>
+
+          <div class="score-circle" style="background: conic-gradient(${status.color} ${angle}deg, #334155 0deg);">
+            <div class="score-content">
+              <h2>${riskScore}</h2>
+              <span>Risk Score</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="mini-card">
+            <small>Daily Loss</small>
+            <h3>${formatTime(dailyMinutes)}</h3>
+          </div>
+
+          <div class="mini-card">
+            <small>Weekly Loss</small>
+            <h3>${formatTime(weeklyMinutes)}</h3>
+          </div>
+
+          <div class="mini-card">
+            <small>Monthly Loss</small>
+            <h3>${formatTime(monthlyMinutes)}</h3>
+          </div>
+
+          <div class="mini-card">
+            <small>Yearly Loss</small>
+            <h3>${formatTime(yearlyMinutes)}</h3>
+          </div>
+        </div>
+
+        <div class="big-warning">
+          <h3>⚠️ 5-Year Damage</h3>
+          <p>
+            If you continue this pattern, you may lose around
+            <strong>${formatTime(fiveYearMinutes)}</strong> in 5 years.
+            That is not just time. That is confidence, skill, money, marks, and self-respect.
+          </p>
+        </div>
+
+        <div class="replacement">
+          <h3>✅ What You Can Build Instead</h3>
+          <ul>
+            <li>${yearlyStudySessions} focused 45-minute study sessions in one year</li>
+            <li>${booksPossible} books or deep learning modules in one year</li>
+            <li>${skillHours} hours for ${goal}</li>
+          </ul>
+        </div>
+
+        <div class="quote">
+          “Time waste feels small daily, but it becomes a monster yearly.
+          Redirect even 50% of it and your life starts changing.”
+        </div>
+      `;
+    }
+
+    function calculateRiskScore(minutes) {
+      if (minutes >= 480) return 100;
+      return Math.round((minutes / 480) * 100);
+    }
+
+    function getStatus(minutes) {
+      if (minutes <= 60) {
+        return {
+          title: "🟢 Controlled Zone",
+          message: "Your time waste is low. Protect your focus and convert this into a daily winning habit.",
+          color: "#22c55e"
+        };
+      }
+
+      if (minutes <= 180) {
+        return {
+          title: "🟡 Warning Zone",
+          message: "This is the dangerous middle area. It looks normal, but it can silently destroy your progress.",
+          color: "#fbbf24"
+        };
+      }
+
+      if (minutes <= 300) {
+        return {
+          title: "🟠 High Damage Zone",
+          message: "This much wasted time can seriously affect studies, health, confidence, and future income.",
+          color: "#f97316"
+        };
+      }
+
+      return {
+        title: "🔴 Emergency Zone",
+        message: "This is not just time waste. This is life energy leakage. Start with a small 30-minute recovery block today.",
+        color: "#ef4444"
+      };
+    }
+
+    function formatTime(totalMinutes) {
+      const days = Math.floor(totalMinutes / 1440);
+      const hours = Math.floor((totalMinutes % 1440) / 60);
+      const minutes = totalMinutes % 60;
+
+      if (days > 0) {
+        return `${days}d ${hours}h ${minutes}m`;
+      }
+
+      if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+      }
+
+      return `${minutes}m`;
+    }
+
+    function resetCalculator() {
+      document.getElementById("hours").value = "";
+      document.getElementById("minutes").value = "";
+      document.getElementById("goal").value = "";
+
+      document.getElementById("dashboard").innerHTML = `
+        <div class="empty-state">
+          <h2>⏳ Your report will appear here</h2>
+          <p>Fill the details and click calculate.</p>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
